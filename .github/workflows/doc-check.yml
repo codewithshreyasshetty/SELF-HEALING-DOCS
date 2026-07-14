@@ -1,0 +1,26 @@
+name: Doc Check
+
+on:
+  pull_request:
+    paths:
+      - "**/*.py"
+      - "**/*.md"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  doc-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # full history so base/head diff works
+
+      - name: Run docsentinel
+        uses: your-org/self-healing-docs@v1
+        with:
+          llm-provider: anthropic
+          llm-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+          confidence-threshold: high

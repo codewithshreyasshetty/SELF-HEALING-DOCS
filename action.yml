@@ -1,0 +1,55 @@
+name: "Self-Healing Docs"
+description: "Detects code changes that make Markdown docs stale, verifies with an LLM, and auto-fixes or flags them on your PRs."
+author: "your-name"
+branding:
+  icon: "book-open"
+  color: "purple"
+
+inputs:
+  llm-provider:
+    description: "Which LLM to use: 'anthropic' or 'openai'."
+    required: false
+    default: "anthropic"
+  llm-api-key:
+    description: "API key for the chosen LLM provider. Store this as a repo secret."
+    required: true
+  confidence-threshold:
+    description: "Minimum confidence ('high'|'medium'|'low') required to auto-fix instead of flag."
+    required: false
+    default: "high"
+  auto-merge:
+    description: "If 'true', auto-fix PRs are opened with auto-merge enabled (requires branch protection allowing it)."
+    required: false
+    default: "false"
+  github-token:
+    description: "Token used to open PRs and post comments. Defaults to the workflow's GITHUB_TOKEN."
+    required: false
+    default: ${{ github.token }}
+  base-sha:
+    description: "Base commit SHA to diff against. Defaults to the PR's base."
+    required: false
+  dry-run:
+    description: "If 'true', analyze and print results but don't open a PR or post a comment."
+    required: false
+    default: "false"
+
+outputs:
+  stale_sections_found:
+    description: "Total number of stale doc sections found (auto-fixed + flagged)."
+  auto_fixed:
+    description: "Number of doc sections automatically fixed."
+  flagged_for_review:
+    description: "Number of doc sections flagged for human review."
+  auto_fix_pr_url:
+    description: "URL of the auto-fix PR, if one was opened."
+
+runs:
+  using: "docker"
+  image: "Dockerfile"
+  env:
+    DOCSENTINEL_LLM_PROVIDER: ${{ inputs.llm-provider }}
+    ANTHROPIC_API_KEY: ${{ inputs.llm-provider == 'anthropic' && inputs.llm-api-key || '' }}
+    OPENAI_API_KEY: ${{ inputs.llm-provider == 'openai' && inputs.llm-api-key || '' }}
+    GITHUB_TOKEN: ${{ inputs.github-token }}
+    DOCSENTINEL_DRY_RUN: ${{ inputs.dry-run }}
+    DOCSENTINEL_BASE_SHA: ${{ inputs.base-sha }}
